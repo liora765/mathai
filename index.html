@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מתמטיקIA</title>
+<meta name="description" content="אפליקציות, משחקים, כלי AI ווובינרים להוראת מתמטיקה">
+<meta name="theme-color" content="#5b45d6">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="מתמטיקIA">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script>
+/* ============================================================
+   מתמטיקIA – אפליקציה לטלפון
+   קוראת את אותם הנתונים כמו האתר. אין צורך לעדכן כאן חומרים:
+   כל מה שמאושר בגיליונות מופיע כאן אוטומטית.
+   ✏️ אם כתובת של סקריפט / טופס / גיליון משתנה – מעדכנים כאן.
+   ============================================================ */
+const SOURCES = [
+  { key: "staff",    name: "צוות הדרכה ארצי", url: "https://script.google.com/macros/s/AKfycbwoOzuiYm6woNKMr7qfDiLSdJauWVKJrPzJ98Tdo8J-OfOOQbtmwZdVoM0X9QD64TtU/exec" },
+  { key: "teachers", name: "שיתופי מורים",    url: "https://script.google.com/macros/s/AKfycbwn6iCMUjxQXiyfc22foF1wl8aszYWr9kwcy3qz-VXpybe7DtHXfotpV3mYcSzay4az/exec" },
+];
+const FORM_URL = "https://tally.so/r/q5Rej8";        /* כפתור "שיתוף חומרים" */
+const WEBINARS_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSy1rJXreBlSYkd7D5-EFT_995Nb9xwcjSd_hLsnPhjWy1A6Bpvr3JQ_I7K4jW_nVu8vgdLg7lRYwVz/pub?gid=0&single=true&output=csv";
+const WEBINARS_SHEET_ID = "1_DvLfByS8dIWHOeI65pOPf4S8DPHOBA9AcMgGd8fRa4";
+const SITE_URL = "https://sites.google.com/hityash.org.il/mathai/";
+</script>
+<style>
+  :root{ --navy:#13294f; --text:#2a3a5c; --muted:#5a6a8a; --purple:#6a46d8; --blue:#3b6fd8; --teal:#14a9c4; --coral:#e05a3a;
+         --grad:linear-gradient(120deg,#7b5ce0,#3b6fd8 50%,#14a9c4); --bg:#eef1fb; --line:rgba(106,70,216,.14);
+         --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px); }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg)}
+  body{font-family:'Rubik',Arial,sans-serif;color:var(--text);min-height:100vh;padding-bottom:calc(70px + var(--safe-b))}
+  button,input,select{font:inherit}
+  a{color:inherit}
+
+  /* כותרת עליונה */
+  .top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);padding:calc(10px + var(--safe-t)) 14px 10px;display:flex;align-items:center;gap:10px}
+  .logo{flex:1;min-width:0}
+  .logo b{display:block;font-size:21px;font-weight:800;color:var(--navy);line-height:1.1}
+  .logo b span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .share{flex:0 0 auto;display:flex;align-items:center;gap:6px;text-decoration:none;font-size:13.5px;font-weight:700;color:#fff;
+    background:var(--grad);padding:8px 13px;border-radius:999px;box-shadow:0 4px 12px rgba(59,111,216,.25)}
+  .share svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+  main{max-width:760px;margin:0 auto;padding:12px 12px 8px}
+  .view[hidden]{display:none}
+  .banner{display:block;width:100%;border-radius:16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(59,111,216,.12)}
+  h2.ttl{margin:4px 2px 10px;font-size:19px;font-weight:800;color:var(--navy)}
+
+  /* חיפוש וסינון */
+  .search{position:relative;margin-bottom:10px}
+  .search input{width:100%;font-size:16px;padding:11px 42px 11px 14px;border-radius:14px;border:1px solid #d9dcf3;background:#fff;color:var(--navy);outline:none}
+  .search input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(106,70,216,.14)}
+  .search svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:19px;height:19px;stroke:#8a93c0;fill:none;stroke-width:2}
+  .seg{display:flex;background:#e2e4f6;border-radius:12px;padding:3px;margin-bottom:10px}
+  .seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:10px;font-size:13.5px;color:var(--muted);cursor:pointer}
+  .seg button.on{background:#fff;color:var(--navy);font-weight:700;box-shadow:0 2px 6px rgba(19,41,79,.08)}
+  .chips{display:flex;gap:7px;overflow-x:auto;padding:1px 1px 8px;margin:0 -12px 4px;padding-inline:12px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1px solid #d6d0f5;background:#fff;color:var(--navy);padding:7px 14px;border-radius:999px;font-size:14px;cursor:pointer;white-space:nowrap}
+  .chip.on{background:var(--grad);border-color:transparent;color:#fff;font-weight:700}
+  .row2{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  .sel{flex:1;min-width:0;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid #d6d0f5;background:#fff;color:var(--navy)}
+  .sel.on{border-color:var(--purple);color:var(--purple);font-weight:700;background:#f4f0ff}
+  .count{font-size:13px;color:var(--muted);white-space:nowrap}
+
+  /* כרטיסי אפליקציות ומשחקים */
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media (min-width:600px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  .card{background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 3px 10px rgba(59,111,216,.07);
+    display:flex;flex-direction:column;cursor:pointer;text-align:right;padding:0;color:inherit}
+  .img{position:relative;aspect-ratio:16/10;background:var(--grad);overflow:hidden}
+  .img img{position:relative;width:100%;height:100%;object-fit:contain;display:block;padding:4px}
+  .img img.blur{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;filter:blur(14px);opacity:.55;padding:0}
+  .ph{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:italic 800 30px Georgia,serif;opacity:.95}
+  .ph.pdf{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:800 14px 'Rubik',sans-serif;letter-spacing:2px;
+    font-style:normal;background:linear-gradient(120deg,#e05a3a,#c2437a 55%,#7b5ce0)}
+  .ph.pdf svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:1.7}
+  .badge{position:absolute;top:7px;right:7px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--purple)}
+  .cb{padding:9px 10px 11px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .cb h3{margin:0;font-size:14.5px;font-weight:700;color:var(--navy);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
+  .tag{font-size:11px;padding:2px 7px;border-radius:999px;background:#ece6fd;color:var(--purple);font-weight:700}
+  .tag.g{background:#e7f0fd;color:var(--blue);font-weight:500}
+  .tag.s{background:#e3f6f9;color:#0b84a0;font-weight:500}
+
+  /* כלי AI */
+  .list{display:flex;flex-direction:column;gap:9px}
+  .tool{position:relative;background:#fff;border-radius:14px;border:1px solid var(--line);padding:11px 14px 11px;box-shadow:0 3px 10px rgba(59,111,216,.06);cursor:pointer;text-align:right;color:inherit;width:100%}
+  .tool::before{content:"";position:absolute;top:11px;bottom:11px;right:0;width:4px;border-radius:4px 0 0 4px;background:var(--k)}
+  .tool .tt{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+  .kind{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px}
+  .tool h3{margin:0;font-size:15px;font-weight:700;color:var(--navy)}
+  .tool p{margin:3px 0 0;font-size:13px;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+  /* וובינרים */
+  .web{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;border:1px solid rgba(224,90,58,.18);padding:11px 12px;box-shadow:0 3px 10px rgba(224,90,58,.06)}
+  .web .d{flex:0 0 52px;text-align:center;background:#fdeee9;border-radius:12px;padding:6px 0;color:var(--coral)}
+  .web .d b{display:block;font-size:20px;line-height:1.1}
+  .web .d span{font-size:11px}
+  .web .i{flex:1;min-width:0}
+  .web h3{margin:0;font-size:14.5px;font-weight:700;color:var(--navy);line-height:1.35}
+  .web p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+  .web .new{font-size:10.5px;font-weight:700;color:#fff;background:var(--coral);padding:1px 7px;border-radius:999px;margin-inline-start:6px;vertical-align:2px}
+  .web .b{display:flex;gap:6px;margin-top:7px}
+  .btn{display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px}
+  .btn.rec{background:var(--coral);color:#fff}
+  .btn.pres{background:#fdeee9;color:#b8432a}
+
+  .msg{text-align:center;padding:36px 14px;color:var(--muted);font-size:15px;grid-column:1/-1}
+  .sk{border-radius:16px;height:190px;background:linear-gradient(90deg,#fff,#f1f2fb,#fff);background-size:200% 100%;animation:sh 1.2s infinite}
+  .list .sk{height:84px}
+  @keyframes sh{to{background-position:-200% 0}}
+
+  /* חלון פרטים (נפתח מלמטה) */
+  .ov{position:fixed;inset:0;background:rgba(19,41,79,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+  .ov.on{opacity:1;pointer-events:auto}
+  .sheet{position:relative;background:#fff;width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:0 0 calc(16px + var(--safe-b));
+    transform:translateY(30px);transition:transform .25s}
+  .ov.on .sheet{transform:none}
+  .sheet .grab{width:42px;height:5px;border-radius:5px;background:#d5d8ea;margin:8px auto}
+  .sheet .img{aspect-ratio:16/9;margin:0 14px;border-radius:14px}
+  .sheet .in{padding:12px 18px 0}
+  .sheet h3{margin:0 0 6px;font-size:19px;font-weight:800;color:var(--navy)}
+  .sheet p{margin:8px 0;font-size:15px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+  .sheet .cr{font-size:13.5px;color:var(--muted);margin:6px 0 14px}
+  .sheet .cr b{color:var(--navy)}
+  .go{display:flex;justify-content:center;align-items:center;gap:6px;text-decoration:none;background:var(--grad);color:#fff;font-weight:700;font-size:16px;padding:13px;border-radius:14px}
+  .x{position:absolute;left:12px;top:8px;width:34px;height:34px;border-radius:50%;border:0;background:#f1f0fb;font-size:20px;color:var(--navy);cursor:pointer}
+
+  /* סרגל ניווט תחתון */
+  nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + var(--safe-b))}
+  nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#8a8fa8;font-size:11.5px;padding:4px 0;border-radius:12px}
+  nav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  nav a.on{color:var(--purple);font-weight:700}
+  nav a.on svg{stroke-width:2.2}
+
+  /* הוספה למסך הבית */
+  .install{display:flex;gap:10px;align-items:center;background:#fff;border:1px dashed #b9aef0;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:13px;color:var(--navy)}
+  .install[hidden]{display:none}
+  .install b{display:block;font-size:14px}
+  .install button{border:0;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer}
+  .install .ok{background:var(--grad);color:#fff}
+  .install .no{background:none;color:var(--muted);font-size:20px;padding:4px 8px}
+  .foot{text-align:center;font-size:12px;color:var(--muted);padding:18px 0 6px}
+  .foot a{color:var(--purple)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo"><b>מתמטיק<span dir="ltr">IA</span></b><small>ליאורה יוספזון · הדרכה ארצית בינה מלאכותית במתמטיקה</small></div>
+  <a class="share" id="shareBtn" href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 14v5h14v-5"/></svg>שיתוף חומרים</a>
+</header>
+
+<main>
+  <div class="install" id="install" hidden>
+    <div style="flex:1"><b>📲 הוסיפו את מתמטיקIA למסך הבית</b><span id="installTxt"></span></div>
+    <button class="ok" id="installOk" hidden>הוספה</button>
+    <button class="no" id="installNo" aria-label="סגירה">×</button>
+  </div>
+
+  <!-- אפליקציות ומשחקים -->
+  <section class="view" id="v-games">
+    <img class="banner" src="banner.jpg" alt="מתמטיקIA – מרחב למידה והדרכה">
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="gq" type="search" placeholder="חיפוש אפליקציה, משחק או נושא…"></label>
+    <div class="seg" id="gsrc">
+      <button data-v="all" class="on">הכל</button><button data-v="staff">צוות הדרכה ארצי</button><button data-v="teachers">שיתופי מורים</button>
+    </div>
+    <div class="chips" id="glev"></div>
+    <div class="row2"><select class="sel" id="gcat"></select><select class="sel" id="ggrade"></select><span class="count" id="gcount"></span></div>
+    <div class="grid" id="ggrid"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+  </section>
+
+  <!-- כלי AI -->
+  <section class="view" id="v-tools" hidden>
+    <h2 class="ttl">ארגז הכלים ל-AI</h2>
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="tq" type="search" placeholder="חיפוש כלי, סקיל או פרומפט…"></label>
+    <div class="chips" id="tkind"></div>
+    <div class="list" id="tlist"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+  </section>
+
+  <!-- וובינרים -->
+  <section class="view" id="v-webinars" hidden>
+    <h2 class="ttl">וובינרים</h2>
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="wq" type="search" placeholder="חיפוש לפי שם הוובינר או המרצה…"></label>
+    <div class="list" id="wlist"><div class="sk"></div><div class="sk"></div></div>
+  </section>
+
+  <div class="foot">מתמטיקIA · <a id="siteLink" href="#" target="_blank" rel="noopener">לאתר המלא</a></div>
+</main>
+
+<nav>
+  <a href="#games" data-v="games"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18"/><path d="M10 11l-2 2 2 2M14 11l2 2-2 2"/></svg>אפליקציות ומשחקים</a>
+  <a href="#tools" data-v="tools"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>כלי AI</a>
+  <a href="#webinars" data-v="webinars"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M10 8l4 2-4 2z"/><path d="M8 20h8M12 16v4"/></svg>וובינרים</a>
+</nav>
+
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ---------- כלים כלליים ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => { let s = String(u || "").replace(/[​-‏‪-‮⁦-⁩﻿]/g, "").trim().split(/\s+/)[0] || "";
+  if (/^https?:\/\//i.test(s)) return s; if (/^\/\//.test(s)) return "https:" + s;
+  if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+([\/?#:].*)?$/i.test(s)) return "https://" + s; return ""; };
+const split = v => Array.isArray(v) ? v : String(v || "").split(",").map(x => x.trim()).filter(Boolean);
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+                set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+$("shareBtn").href = FORM_URL; $("siteLink").href = SITE_URL;
+
+const TOOL_TYPES = ["כלי ai", "skill", "prompt"];
+const isTool = it => TOOL_TYPES.some(x => String(it.type || "").toLowerCase().includes(x));
+const CAT_ORDER = ["פונקציות","אינטגרלים","גיאומטריה","טריגונומטריה","גדילה ודעיכה","מספרים מרוכבים","הסתברות","סטטיסטיקה",
+  "מודל לינארי","סדרות","אינדוקציה","רגרסיה לינארית","גיאומטריה במרחב","גיאומטריה אנליטית","וקטורים","אלגברה"];
+const LEVELS = ["3 יחידות","4 יחידות","5 יחידות","כללי"];
+const GRADES = ["ז'","ח'","ט'","י'","י\"א","י\"ב"];
+const ord = (arr, v) => { const i = arr.indexOf(v); return i < 0 ? 99 : i; };
+function levelLabel(l){
+  const p = split(l); if (!p.length) return "";
+  if (p.some(x => /כמה|מספר/.test(x))) return "כמה רמות";
+  if (p.length === 1) return p[0];
+  const n = p.map(x => x.replace(/\s*יחידות/, ""));
+  return n.every(x => /^\d$/.test(x)) ? n.join(" · ") + " יח׳" : p.join(" · ");
+}
+const PDF_SVG = '<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
+const imgHTML = it => it.image
+  ? `<img class="blur" src="${esc(safeUrl(it.image))}" alt="" aria-hidden="true" loading="lazy" onerror="this.remove()"><img src="${esc(safeUrl(it.image))}" alt="" loading="lazy" onerror="this.remove()">`
+  : it.pdf ? `<div class="ph pdf">${PDF_SVG}PDF</div>` : `<div class="ph">IA</div>`;
+
+/* ---------- טעינת נתונים מהסקריפטים (כמו באתר) ---------- */
+function loadSource(src){
+  return new Promise((resolve, reject) => {
+    let done = false; const ok = d => { if (!done) { done = true; resolve(d); } };
+    const u = src.url + (src.url.includes("?") ? "&" : "?");
+    fetch(u + "t=" + Date.now(), { credentials: "omit", redirect: "follow" }).then(r => r.json()).then(ok).catch(() => {
+      const cb = "__m_" + src.key; window[cb] = ok;
+      const s = document.createElement("script"); s.src = u + "callback=" + cb + "&t=" + Date.now();
+      s.onerror = () => { if (!done) reject(); }; document.body.appendChild(s);
+    });
+    setTimeout(() => { if (!done) reject(); }, 15000);
+  });
+}
+
+let GAMES = [], TOOLS = [], WEBS = [];
+function ingest(results){
+  const all = [];
+  results.forEach((d, i) => (d && d.items || []).forEach((it, j) => all.push(Object.assign({}, it, {
+    src: SOURCES[i].key, srcName: SOURCES[i].name, id: SOURCES[i].key + j,
+    pages: split(it.pages || it.page), cats: split(it.cats), t: Date.parse(it.date) || 0 }))));
+  all.sort((a, b) => b.t - a.t);
+  GAMES = all.filter(it => !isTool(it));
+  TOOLS = all.filter(isTool).map(it => Object.assign(it, { kind: kindOf(it) }));
+  buildGameFilters(); renderGames(); buildToolFilters(); renderTools();
+}
+function loadAll(){
+  const cached = store.get("mathai_items");
+  if (cached) ingest(cached);
+  Promise.allSettled(SOURCES.map(loadSource)).then(rs => {
+    const data = rs.map(r => r.status === "fulfilled" ? r.value : null);
+    if (data.every(d => !d)) { if (!cached) { $("ggrid").innerHTML = $("tlist").innerHTML = `<div class="msg">אין חיבור כרגע. נסו שוב בעוד רגע.</div>`; } return; }
+    store.set("mathai_items", data); ingest(data);
+  });
+}
+
+/* ---------- אפליקציות ומשחקים ---------- */
+const G = { src: "all", lev: "הכל", cat: "הכל", grade: "הכל" };
+function buildGameFilters(){
+  const levs = ["הכל", ...LEVELS.filter(l => GAMES.some(it => it.pages.includes(l)))];
+  $("glev").innerHTML = levs.map(l => `<button class="chip${l === G.lev ? " on" : ""}" data-v="${esc(l)}">${l === "הכל" ? "כל הרמות" : esc(l)}</button>`).join("");
+  const cats = [...new Set(GAMES.flatMap(it => it.cats))].sort((a, b) => ord(CAT_ORDER, a) - ord(CAT_ORDER, b) || a.localeCompare(b, "he"));
+  $("gcat").innerHTML = `<option value="הכל">כל הנושאים</option>` + cats.map(c => `<option>${esc(c)}</option>`).join("");
+  $("gcat").value = cats.includes(G.cat) ? G.cat : "הכל";
+  const grades = GRADES.filter(g => GAMES.some(it => split(it.grade).includes(g)));
+  $("ggrade").innerHTML = `<option value="הכל">כל הכיתות</option>` + grades.map(g => `<option>${esc(g)}</option>`).join("");
+  $("ggrade").value = grades.includes(G.grade) ? G.grade : "הכל";
+  $("ggrade").hidden = grades.length < 2; $("gcat").hidden = !cats.length;
+}
+function gameCard(it){
+  const tags = [levelLabel(it.level) && `<span class="tag">${esc(levelLabel(it.level))}</span>`,
+                it.src === "teachers" ? `<span class="tag s">מורים</span>` : ""].filter(Boolean).join("");
+  return `<button class="card" data-id="${esc(it.id)}"><div class="img">${imgHTML(it)}${it.type ? `<span class="badge">${esc(it.type)}</span>` : ""}</div>
+    <div class="cb"><h3>${esc(it.title)}</h3><div class="tags">${tags}</div></div></button>`;
+}
+function renderGames(){
+  const q = $("gq").value.trim().toLowerCase();
+  const list = GAMES.filter(it =>
+    (G.src === "all" || it.src === G.src) &&
+    (G.lev === "הכל" || it.pages.includes(G.lev)) &&
+    (G.cat === "הכל" || it.cats.includes(G.cat)) &&
+    (G.grade === "הכל" || split(it.grade).includes(G.grade) || /לכל/.test(it.grade || "")) &&
+    (!q || [it.title, it.desc, it.topic, it.cats.join(" "), it.level, it.grade, it.type, it.credit, (it.extras || []).map(x => x.value).join(" ")]
+            .join(" ").toLowerCase().includes(q)));
+  $("gcount").textContent = list.length ? list.length + " חומרים" : "";
+  $("ggrid").innerHTML = list.length ? list.map(gameCard).join("") : `<div class="msg">לא נמצאו חומרים מתאימים.</div>`;
+}
+$("gsrc").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  G.src = b.dataset.v; [...$("gsrc").children].forEach(x => x.classList.toggle("on", x === b)); renderGames(); });
+$("glev").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return;
+  G.lev = b.dataset.v; [...$("glev").children].forEach(x => x.classList.toggle("on", x === b)); renderGames(); });
+["gcat", "ggrade"].forEach(id => $(id).addEventListener("change", e => {
+  G[id === "gcat" ? "cat" : "grade"] = e.target.value; e.target.classList.toggle("on", e.target.value !== "הכל"); renderGames(); }));
+$("gq").addEventListener("input", renderGames);
+
+/* ---------- כלי AI ---------- */
+const COLORS = { "Skill": ["#6a46d8", "#ece6fd"], "Prompt": ["#0b84a0", "#dcf3f8"], "קוד": ["#13294f", "#e2e8f4"],
+                 "Gem": ["#b8336e", "#fbe5ef"], "אחר": ["#5a6a8a", "#edf0f5"] };
+function kindOf(it){
+  const l = String(it.tool || "").trim().toLowerCase();
+  if (/^(skills?|סקיל(ים)?)$/.test(l)) return "Skill";
+  if (/^(prompts?|פרומפט(ים)?)$/.test(l)) return "Prompt";
+  if (/^(code|קוד)$/.test(l)) return "קוד";
+  if (/^(gems?|ג'?ם|ג׳ם)$/.test(l)) return "Gem";
+  if (l) return String(it.tool).trim();
+  return /skill/i.test(it.type) ? "Skill" : /prompt/i.test(it.type) ? "Prompt" : "אחר";
+}
+const colOf = k => COLORS[k] || COLORS["אחר"];
+let TK = "הכל";
+function buildToolFilters(){
+  const kinds = [...new Set(TOOLS.map(t => t.kind))].sort((a, b) => ord(Object.keys(COLORS), a) - ord(Object.keys(COLORS), b));
+  $("tkind").innerHTML = kinds.length < 2 ? "" : ["הכל", ...kinds].map(k => `<button class="chip${k === TK ? " on" : ""}" data-v="${esc(k)}">${k === "הכל" ? "הכל" : esc(k)}</button>`).join("");
+}
+function renderTools(){
+  const q = $("tq").value.trim().toLowerCase();
+  const list = TOOLS.filter(t => (TK === "הכל" || t.kind === TK) &&
+    (!q || [t.title, t.desc, t.topic, t.credit, t.kind, t.cats.join(" ")].join(" ").toLowerCase().includes(q)));
+  $("tlist").innerHTML = list.length ? list.map(t => { const [c, bg] = colOf(t.kind);
+    return `<button class="tool" data-id="${esc(t.id)}" style="--k:${c}"><div class="tt"><span class="kind" style="color:${c};background:${bg}">${esc(t.kind)}</span>
+      ${t.src === "staff" ? `<span class="tag g">צוות הדרכה ארצי</span>` : ""}</div><h3>${esc(t.title)}</h3>${t.desc ? `<p>${esc(t.desc)}</p>` : ""}</button>`; }).join("")
+    : `<div class="msg">${TOOLS.length ? "לא נמצאו כלים מתאימים." : "בקרוב יתווספו כאן כלים 💡"}</div>`;
+}
+$("tkind").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return;
+  TK = b.dataset.v; [...$("tkind").children].forEach(x => x.classList.toggle("on", x === b)); renderTools(); });
+$("tq").addEventListener("input", renderTools);
+
+/* ---------- חלון פרטים ---------- */
+function openItem(id){
+  const it = [...GAMES, ...TOOLS].find(x => x.id === id); if (!it) return;
+  const tool = isTool(it), link = safeUrl(it.link);
+  const tags = tool ? `<span class="kind" style="color:${colOf(it.kind)[0]};background:${colOf(it.kind)[1]}">${esc(it.kind)}</span>`
+    : [it.type, levelLabel(it.level), split(it.grade).length ? "כיתה " + split(it.grade).join(", ") : "", it.topic]
+        .filter(Boolean).map((t, i) => `<span class="tag${i ? " g" : ""}">${esc(t)}</span>`).join("");
+  $("sheet").innerHTML = `<div class="grab"></div><button class="x" aria-label="סגירה">×</button>
+    ${tool ? "" : `<div class="img">${imgHTML(it)}</div>`}
+    <div class="in"><h3>${esc(it.title)}</h3><div class="tags">${tags}</div>
+      ${it.desc ? `<p>${esc(it.desc)}</p>` : ""}
+      <div class="cr">${it.credit ? `נוצר ע״י: <b>${esc(it.credit)}</b>` : ""}${(it.extras || []).map(x => ` · ${esc(x.value)}`).join("")}
+        ${it.src === "teachers" ? " · שיתופי מורים" : " · צוות הדרכה ארצי"}</div>
+      ${link ? `<a class="go" href="${esc(link)}" target="_blank" rel="noopener">${it.pdf ? "פתיחת הקובץ" : "לפתיחה"} ←</a>` : ""}</div>`;
+  $("ov").classList.add("on");
+  history.pushState({ sheet: 1 }, "");
+}
+function closeSheet(fromPop){ if (!$("ov").classList.contains("on")) return; $("ov").classList.remove("on"); if (!fromPop) history.back(); }
+document.addEventListener("click", e => {
+  const c = e.target.closest(".card, .tool"); if (c) { openItem(c.dataset.id); return; }
+  if (e.target.id === "ov" || e.target.closest(".x")) closeSheet();
+});
+
+/* ---------- וובינרים ---------- */
+const MONTHS = ["ינו׳","פבר׳","מרץ","אפר׳","מאי","יוני","יולי","אוג׳","ספט׳","אוק׳","נוב׳","דצמ׳"];
+function parseCSV(t){ const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < t.length; i++){ const c = t[i];
+    if (q){ if (c === '"'){ if (t[i+1] === '"'){ cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true; else if (c === ","){ row.push(cur); cur = ""; }
+    else if (c === "\n" || c === "\r"){ if (c === "\r" && t[i+1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += c; }
+  if (cur || row.length){ row.push(cur); rows.push(row); } return rows.filter(r => r.some(x => x.trim())); }
+function parseDate(s){ s = String(s || "").trim(); let m;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return new Date(+m[1], +m[2]-1, +m[3]);
+  if ((m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/))) return new Date(+m[3] < 100 ? 2000 + +m[3] : +m[3], +m[2]-1, +m[1]);
+  return null; }
+function webRows(rows){
+  if (!rows.length) { WEBS = []; renderWebs(); return; }
+  const H = rows[0].map(h => h.trim()), col = (...n) => H.findIndex(h => n.some(x => h.startsWith(x)));
+  const c = { date: col("תאריך"), title: col("שם הוובינר","שם"), lect: col("מרצה","שם המרצה"), rec: col("קישור להקלטה","הקלטה"), pres: col("קישור למצגת","מצגת"), show: col("להציג") };
+  const g = (r, k) => c[k] >= 0 ? String(r[c[k]] ?? "").trim() : "";
+  WEBS = rows.slice(1).filter(r => g(r, "title") && (c.show < 0 || /^(true|כן|v|✓|✔)$/i.test(g(r, "show"))))
+    .map(r => ({ date: parseDate(g(r, "date")), title: g(r, "title"), lect: g(r, "lect"), rec: g(r, "rec"), pres: g(r, "pres") }))
+    .sort((a, b) => (b.date || 0) - (a.date || 0));
+  renderWebs();
+}
+function renderWebs(){
+  const q = $("wq").value.trim().toLowerCase();
+  const list = WEBS.filter(w => !q || (w.title + " " + w.lect).toLowerCase().includes(q));
+  $("wlist").innerHTML = list.length ? list.map(w => { const d = w.date, rec = safeUrl(w.rec), pres = safeUrl(w.pres);
+    return `<div class="web"><div class="d"><b>${d ? d.getDate() : "–"}</b><span>${d ? MONTHS[d.getMonth()] + " " + String(d.getFullYear()).slice(2) : ""}</span></div>
+      <div class="i"><h3>${esc(w.title)}${w === WEBS[0] ? '<span class="new">חדש</span>' : ""}</h3>${w.lect ? `<p>מרצה: ${esc(w.lect)}</p>` : ""}
+      <div class="b">${rec ? `<a class="btn rec" href="${esc(rec)}" target="_blank" rel="noopener">▶ הקלטה</a>` : ""}${pres ? `<a class="btn pres" href="${esc(pres)}" target="_blank" rel="noopener">מצגת</a>` : ""}</div></div></div>`; }).join("")
+    : `<div class="msg">${WEBS.length ? "לא נמצאו וובינרים מתאימים." : "בקרוב יעלו כאן הקלטות הוובינרים 💡"}</div>`;
+}
+$("wq").addEventListener("input", renderWebs);
+function loadWebinars(){
+  const cached = store.get("mathai_webinars"); if (cached) webRows(cached);
+  const done = rows => { store.set("mathai_webinars", rows); webRows(rows); };
+  const viaGviz = () => {
+    window.__webinars = res => { try { const t = res.table, cell = c => c == null ? "" : String(c.f != null && typeof c.v !== "boolean" ? c.f : c.v ?? "");
+      const rows = t.rows.map(r => r.c.map(cell)), labels = t.cols.map(c => c.label || ""); if (labels.some(Boolean)) rows.unshift(labels);
+      done(rows.filter(r => r.some(x => String(x).trim()))); } catch (e) { if (!cached) $("wlist").innerHTML = `<div class="msg">לא הצלחנו לטעון את הוובינרים כרגע.</div>`; } };
+    const s = document.createElement("script");
+    s.src = "https://docs.google.com/spreadsheets/d/" + WEBINARS_SHEET_ID + "/gviz/tq?gid=0&headers=1&tqx=responseHandler:__webinars&t=" + Date.now();
+    s.onerror = () => { if (!cached) $("wlist").innerHTML = `<div class="msg">אין חיבור כרגע. נסו שוב בעוד רגע.</div>`; };
+    document.body.appendChild(s);
+  };
+  fetch(WEBINARS_CSV, { credentials: "omit", redirect: "follow" }).then(r => { if (!r.ok) throw 0; return r.text(); })
+    .then(t => { if (/^\s*</.test(t)) throw 0; done(parseCSV(t)); }).catch(viaGviz);
+}
+
+/* ---------- ניווט בין הלשוניות ---------- */
+function route(){
+  const v = (location.hash || "#games").slice(1);
+  const view = ["games", "tools", "webinars"].includes(v) ? v : "games";
+  document.querySelectorAll(".view").forEach(s => s.hidden = s.id !== "v-" + view);
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.v === view));
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", () => { closeSheet(true); route(); });
+window.addEventListener("popstate", () => closeSheet(true));
+route(); loadAll(); loadWebinars();
+
+/* ---------- התקנה למסך הבית ---------- */
+(function(){
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (standalone || store.get("mathai_install_closed")) return;
+  const box = $("install"), ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e;
+    $("installTxt").textContent = "פותחים בלחיצה אחת, כמו כל אפליקציה."; $("installOk").hidden = false; box.hidden = false; });
+  if (ios) { $("installTxt").innerHTML = "בספארי: לוחצים על <b style='display:inline'>שיתוף ⬆︎</b> ואז על <b style='display:inline'>הוספה למסך הבית</b>."; box.hidden = false; }
+  $("installOk").onclick = () => { if (deferred) { deferred.prompt(); deferred = null; } box.hidden = true; };
+  $("installNo").onclick = () => { box.hidden = true; store.set("mathai_install_closed", true); };
+})();
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>
