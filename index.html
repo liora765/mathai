@@ -175,10 +175,15 @@ const SITE_URL = "https://sites.google.com/hityash.org.il/mathai/";
     .card{transition:transform .15s,box-shadow .15s}
     .card:hover,.tool:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(59,111,216,.14)}
     .cb h3{font-size:15.5px}
-    .chips{margin:0 0 4px;padding-inline:0}
-    .seg{max-width:520px}
-    .row2{max-width:640px}
-    #v-games .search, #v-tools .search, #v-webinars .search{max-width:640px}
+    .chips{margin:0;padding:0;overflow:visible;flex-wrap:wrap}
+    #v-games:not([hidden]){display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:14px;align-items:center}
+    #v-games .banner,#v-games .search,#v-games .grid{grid-column:1/-1}
+    #v-games .seg,#v-games .chips,#v-games .row2{margin-bottom:16px}
+    .seg{width:auto}
+    .seg button{padding:8px 16px;white-space:nowrap}
+    .row2{justify-content:flex-start}
+    .row2 .sel{flex:0 1 220px}
+    .search{display:block;margin-bottom:14px}
     #tlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
     .tool{transition:transform .15s,box-shadow .15s}
     #wlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -186,9 +191,8 @@ const SITE_URL = "https://sites.google.com/hityash.org.il/mathai/";
     .ov{align-items:center;padding:24px}
     .sheet{max-width:720px;border-radius:22px;max-height:90vh;padding-bottom:20px}
     .sheet .grab{visibility:hidden;height:2px}
-    .install{max-width:640px}
-    .banner{width:auto;max-width:100%;max-height:230px;margin:0 auto 16px}
-    .search{display:block}
+    .install{display:none!important}
+    .banner{width:100%;height:auto;margin:0 0 16px}
   }
   @media (min-width:1300px){ .grid{grid-template-columns:repeat(5,minmax(0,1fr))} }
 </style>
